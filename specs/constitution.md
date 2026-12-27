@@ -44,6 +44,12 @@ InboxAssistant strictly separates deterministic computation from probabilistic A
 - **Testing Pyramid & Coverage**: `InboxAssistant.Tests` (xUnit on `.NET 10`) MUST maintain at least **80% automated test coverage** across core domain logic, allowlist security rules, prompt-injection delimiter wrapping, date/business-day calculations, CSV backup/update logic, and CLI/JSON contract schemas.
 - **Zero-Broken-Commits Pre-Push Gate**: Every commit pushed to a feature branch MUST pass `dotnet build` (0 errors) and `dotnet test` (100% passing) locally and in GitHub Actions CI.
 
+### VIII. Product-Grade Genericity, Pluggable Providers & Scalability
+- **Domain-Agnostic Core Engine**: `InboxAssistant.Core` MUST contain zero user-specific logic, personal names, or hardcoded job-search folder names or statuses. Specific workflows (e.g., job search, freelance/small business, personal inbox) MUST be expressed purely as swappable profile templates (`profiles/<name>/`) with customizable label mappings, optional tracker schemas, and pluggable rules.
+- **Pluggable Mail Provider Abstraction (`IMailProvider`)**: Email transport MUST be isolated behind a provider-agnostic interface (`IMailProvider`). Phase 1 implements a local `gmail` CLI adapter; future standalone or commercial releases MUST be able to drop in direct Gmail OAuth, Microsoft Graph/Outlook, or IMAP adapters without modifying core triage logic.
+- **Bundle & Distribution Ready**: All configuration, skills, and runtime paths MUST remain portable and relative to the kit root, supporting self-contained `.NET 10` single-file builds and guided onboarding (`setup`) so the tool can be bundled, shared with friends, or sold to non-technical end users without requiring developer tooling.
+- **Stateless Multi-Tenant Scalability**: Core engine services MUST remain stateless and accept an explicit profile/tenant context on every operation (zero mutable static or global state) so the same `InboxAssistant.Core` library can safely serve concurrent multi-user workloads behind a Phase 2 Web API (`InboxAssistant.Api`) or SaaS host.
+
 ---
 
 ## Technical & Operational Constraints
@@ -74,4 +80,8 @@ InboxAssistant strictly separates deterministic computation from probabilistic A
 - This Constitution supersedes ad-hoc implementation shortcuts. Any deviation from these rules (including adding a new allowed Executor action or introducing a third-party NuGet package) requires an explicit Constitutional Amendment documented in a Pull Request and approved by the repository owner.
 - Every Pull Request review and `specs/plan.md` checklist MUST verify compliance with both Layer 1 ([ENGINEERING_CONSTITUTION.md](./ENGINEERING_CONSTITUTION.md)) and Layer 2 (`specs/constitution.md`).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+### Amendment History
+- **1.1.0 (2026-12-27)**: Added Principle VIII (*Product-Grade Genericity, Pluggable Providers & Scalability*) to govern standalone bundling, sharing/commercialization, pluggable mail transports, and multi-tenant Phase 2 scalability.
+- **1.0.0 (2026-12-27)**: Initial ratification aligned with Layer 1 Engineering Constitution and Email-Triage v2 blueprint.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
