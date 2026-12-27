@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="InboxAssistant.Cli/InboxAssistant.Cli.csproj" />
+  <Project Path="InboxAssistant.Core/InboxAssistant.Core.csproj" />
+</Solution>
