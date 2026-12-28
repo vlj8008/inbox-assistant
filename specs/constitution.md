@@ -9,8 +9,8 @@
 ### I. Hybrid Pipeline Architecture (`Code → AI → Code`)
 InboxAssistant strictly separates deterministic computation from probabilistic AI reasoning:
 - **Deterministic C# First (`collect`)**: Pagination, last-sender checks, exact business-day silence calculations (5+ business days), overdue follow-up date comparisons, attachment/calendar invite detection, and deterministic `auto_rules` (exact sender/subject routing without spending AI tokens) MUST be computed in C#, never guessed by an LLM.
-- **Model-Agnostic AI Middle**: AI agents consume neutral, portable files (`scratch/snapshot.json`, `preferences.md`, `voice-profile.md`) guided by a plain-English, client-agnostic `skills/email-triage/SKILL.md` and emit a structured `scratch/order-slip.json`. The workflow MUST remain compatible with Gemini, Claude, or any other AI model without vendor lock-in.
-- **Deterministic C# Last (`execute`)**: Every inbox mutation and tracker update is validated and applied strictly by compiled C# code reading the order slip.
+- **Model-Agnostic AI Middle**: AI agents consume neutral, portable files (`scratch/snapshot.json`, `preferences.md`, `voice-profile.md`) guided by a plain-English, client-agnostic `skills/email-triage/SKILL.md` and emit a structured `scratch/triage-plan.json`. The workflow MUST remain compatible with Gemini, Claude, or any other AI model without vendor lock-in.
+- **Deterministic C# Last (`execute`)**: Every inbox mutation and tracker update is validated and applied strictly by compiled C# code reading the triage plan.
 
 ### II. Library-First & Interface-Driven Extensibility
 - **`InboxAssistant.Core` Owns All Domain Logic**: All triage rules, Gmail transport orchestration, allowlist validation, profile loading, and tracker storage MUST live in `InboxAssistant.Core` behind clean, segregated C# interfaces (e.g., email client, profile store, tracker repository, audit logger).
@@ -54,7 +54,7 @@ InboxAssistant strictly separates deterministic computation from probabilistic A
 
 ## Technical & Operational Constraints
 
-- **Platform & Runtime**: `.NET 10` (`net10.0`), modern `.slnx` solution (`InboxAssistant.slnx`), C# with `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, and immutable `record` DTOs for all configuration, snapshot, order-slip, and audit models.
+- **Platform & Runtime**: `.NET 10` (`net10.0`), modern `.slnx` solution (`InboxAssistant.slnx`), C# with `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, and immutable `record` DTOs for all configuration, snapshot, triage-plan, and audit models.
 - **Dependency Minimalism**: Prefer built-in .NET standard libraries (`System.Text.Json`, `System.Diagnostics.Process`, `System.IO`) over third-party NuGet packages. Any new external package requires explicit human approval and a clean `dotnet list package --vulnerable` audit.
 - **Async & Cancellation Discipline**: I/O-bound operations (file reads/writes, subprocess execution) MUST use `async`/`await` and propagate `CancellationToken` consistently, while preserving strict single-subprocess serialization via an explicit concurrency gate (e.g., `SemaphoreSlim(1, 1)`).
 - **Pagination Bounds**: Inbox collection MUST fetch in bounded pages (`50` threads per page until exhausted or bounded safety cap) to guarantee predictable memory usage.
@@ -64,7 +64,7 @@ InboxAssistant strictly separates deterministic computation from probabilistic A
 
 ## Development Workflow & Quality Gates
 
-1. **Gate 1 — Specification Approval (`specs/spec.md`)**: Finalize exact CLI commands, JSON schemas (`triage-config.json`, `snapshot.json`, `order-slip.json`, `triage-runs.jsonl`), 9-column `tracker.csv` contract, and live `gmail` CLI output formats before designing components.
+1. **Gate 1 — Specification Approval (`specs/spec.md`)**: Finalize exact CLI commands, JSON schemas (`triage-config.json`, `snapshot.json`, `triage-plan.json`, `triage-runs.jsonl`), 9-column `tracker.csv` contract, and live `gmail` CLI output formats before designing components.
 2. **Gate 2 — Architecture & Task Graph Approval (`specs/plan.md`, `specs/tasks.md`)**: Approve C# interface boundaries, Architectural Decision Records (ADRs), and non-linear task dependency graph before writing feature code.
 3. **Gate 3 — Implementation, Verification & Human PR Merge**:
    - Work strictly on dedicated feature branches created directly from updated `main`.
@@ -81,7 +81,8 @@ InboxAssistant strictly separates deterministic computation from probabilistic A
 - Every Pull Request review and `specs/plan.md` checklist MUST verify compliance with both Layer 1 ([ENGINEERING_CONSTITUTION.md](./ENGINEERING_CONSTITUTION.md)) and Layer 2 (`specs/constitution.md`).
 
 ### Amendment History
+- **1.1.1 (2026-12-27)**: Aligned handoff file terminology from `order-slip.json` to self-documenting `triage-plan.json` to match the `--plan` CLI contract in `specs/spec.md`.
 - **1.1.0 (2026-12-27)**: Added Principle VIII (*Product-Grade Genericity, Pluggable Providers & Scalability*) to govern standalone bundling, sharing/commercialization, pluggable mail transports, and multi-tenant Phase 2 scalability.
 - **1.0.0 (2026-12-27)**: Initial ratification aligned with Layer 1 Engineering Constitution and Email-Triage v2 blueprint.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 1.1.1 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
